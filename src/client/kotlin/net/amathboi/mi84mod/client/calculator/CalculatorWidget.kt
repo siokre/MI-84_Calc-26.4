@@ -31,7 +31,7 @@ class CalculatorWidget(private val screenWidth: Int, private val screenHeight: I
     private var dragOffsetY = 0
 
     init {
-        visible = false
+        setVisible(false)
     }
 
     fun resetPosition() {
@@ -69,7 +69,7 @@ class CalculatorWidget(private val screenWidth: Int, private val screenHeight: I
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        if (!visible || !isMouseOver(mouseX, mouseY)) return false
+        if (!isVisible() || !isMouseOver(mouseX, mouseY)) return false
         if (button == 0 && isInDragHandle(mouseX, mouseY)) {
             dragging = true
             dragOffsetX = mouseX.toInt() - x

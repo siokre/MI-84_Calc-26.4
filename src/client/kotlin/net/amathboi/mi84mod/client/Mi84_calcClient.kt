@@ -3,7 +3,7 @@ package net.amathboi.mi84mod.client
 import net.amathboi.mi84mod.client.calculator.CalculatorWidget
 import net.amathboi.mi84mod.client.calculator.CalculatorPosition
 import net.fabricmc.api.ClientModInitializer
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
 import com.mojang.blaze3d.platform.InputConstants
-import org.lwjgl.glfw.GLFW
 
 object Mi84_calcClient : ClientModInitializer {
     private lateinit var resetCalculatorPositionKey: KeyMapping
@@ -22,29 +21,28 @@ object Mi84_calcClient : ClientModInitializer {
     private var activeCalculatorButton: Button? = null
 
     override fun onInitializeClient() {
-        resetCalculatorPositionKey = KeyBindingHelper.registerKeyBinding(
             KeyMapping(
                 "key.mi84_calc.reset_calculator_position",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_N,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_N,
                 "key.categories.mi84_calc"
             )
         )
 
-        toggleCalculatorKey = KeyBindingHelper.registerKeyBinding(
+        toggleCalculatorKey = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
                 "key.mi84_calc.toggle_calculator",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_H,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_H,
                 "key.categories.mi84_calc"
             )
         )
 
-        toggleCalculatorButtonKey = KeyBindingHelper.registerKeyBinding(
+        toggleCalculatorButtonKey = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
                 "key.mi84_calc.toggle_calculator_button",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_K,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K,
                 "key.categories.mi84_calc"
             )
         )
@@ -84,25 +82,18 @@ object Mi84_calcClient : ClientModInitializer {
                 val yPos = screen.height - buttonSize - padding
 
                 // Button toggles the calculator overlay within the inventory screen.
-                val calcButton =
-                        Button.builder(
-                            Component.literal("X"),
-                            { _ -> calculator.visible = !calculator.visible }
-                        )
-                        .build()
-                activeCalculatorButton = calcButton
-
-                // sets position and dimensions
-                calcButton.x = xPos
-                calcButton.y = yPos
-                calcButton.width = buttonSize
-                calcButton.height = buttonSize
+                val calcButton = Button.builder(
+                    Component.literal("X"),
+                    {
+                        calculator.visible = !calculator.visible
+                    }
+                ).bounds(xPos, yPos, buttonSize, buttonSize).build()
 
                 // adds the button to the screen
-                Screens.getButtons(screen).add(calcButton)
+                Screens.getWidgets(screen).add(calcButton)
 
                 // Add after the inventory button so the calculator renders above the inventory.
-                Screens.getButtons(screen).add(calculator)
+                Screens.getWidgets(screen).add(calculator)
             }
         }
     }

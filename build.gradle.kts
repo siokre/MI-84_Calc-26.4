@@ -1,9 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("net.fabricmc.fabric-loom-remap")
+    id("net.fabricmc.fabric-loom")
     `maven-publish`
-    id("org.jetbrains.kotlin.jvm") version "2.3.21"
+    id("org.jetbrains.kotlin.jvm") version "2.5.0"
 }
 
 version = providers.gradleProperty("mod_version").get()
@@ -35,16 +35,15 @@ fabricApi { configureDataGeneration { client = true } }
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
-    mappings(loom.officialMojangMappings())
-    modImplementation(
+    implementation(
             "net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}"
     )
 
     // Fabric API. This is technically optional, but you probably want it anyway.
-    modImplementation(
+    implementation(
             "net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}"
     )
-    modImplementation(
+    implementation(
             "net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}"
     )
 
@@ -74,7 +73,19 @@ val verifyCalculatorArchitecture by tasks.registering {
     val widgetSource = calculatorSource.resolve("CalculatorWidget.kt")
     val architectureDocument = file("ARCHITECTURE.md")
     val buttonMatrix = file("BUTTON_MATRIX.md")
-    inputs.files(fileTree(calculatorSource), architectureDocument, buttonMatrix)
+    val readme = file("README.md")
+    val changelog = file("CHANGELOG.md")
+    val featureStatus = file("FEATURE_STATUS.md")
+    val releaseVersion = project.version.toString()
+    inputs.property("releaseVersion", releaseVersion)
+    inputs.files(
+        fileTree(calculatorSource),
+        architectureDocument,
+        buttonMatrix,
+        readme,
+        changelog,
+        featureStatus
+    )
 
     doLast {
         nonMinecraftLayers.flatMap { directory ->
@@ -90,6 +101,15 @@ val verifyCalculatorArchitecture by tasks.registering {
         check(architectureDocument.isFile && buttonMatrix.isFile) {
             "ARCHITECTURE.md and BUTTON_MATRIX.md are required maintenance contracts"
         }
+        check("Version $releaseVersion" in readme.readText()) {
+            "README.md must identify release version $releaseVersion"
+        }
+        check("version $releaseVersion" in featureStatus.readText()) {
+            "FEATURE_STATUS.md must identify release version $releaseVersion"
+        }
+        check("## $releaseVersion -" in changelog.readText()) {
+            "CHANGELOG.md must contain a release section for $releaseVersion"
+        }
     }
 }
 
@@ -104,9 +124,9 @@ tasks.processResources {
     filesMatching("fabric.mod.json") { expand("version" to version) }
 }
 
-tasks.withType<JavaCompile>().configureEach { options.release = 21 }
+tasks.withType<JavaCompile>().configureEach { options.release = 25 }
 
-kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
+kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
 
 java {
     // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
@@ -114,8 +134,8 @@ java {
     // If you remove this line, sources will not be generated.
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.jar {
